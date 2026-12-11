@@ -1,0 +1,8 @@
+# Local Python environment and the built site (GitHub Actions builds the site)
+.venv/
+site/
+_site/
+# Original video files kept only on the maintainer's machine
+_originals/
+.DS_Store
+__pycache__/

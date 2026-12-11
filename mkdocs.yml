@@ -1,0 +1,79 @@
+site_name: GPLUM-GPU
+site_url: https://gplum-gpuadmin.github.io/
+site_description: >-
+  GPLUM-GPU: a GPU-accelerated N-body simulation code for planet formation
+  with a particle-particle particle-tree scheme.
+repo_url: https://github.com/GPLUM-GPUAdmin/GPLUM-GPU
+repo_name: GPLUM-GPUAdmin/GPLUM-GPU
+edit_uri: ""
+copyright: Released under the MIT License.
+
+theme:
+  name: material
+  language: en
+  font: false                # system fonts only; nothing is loaded from a font service
+  logo: assets/logos/gplum_gpu_logo.png
+  favicon: assets/logos/favicon.png
+  palette:
+    scheme: default
+    primary: white
+    accent: custom
+  features:
+    - navigation.tabs
+    - navigation.top
+    - content.code.copy
+    # Do not add navigation.instant: the video pop-up script expects full page loads.
+
+extra:
+  generator: false
+
+extra_css:
+  - stylesheets/extra.css
+
+extra_javascript:
+  - javascripts/video-modal.js
+
+nav:
+  - Home: index.md
+  - Quick-start guide: quickstart.md
+  - Animation gallery: gallery.md
+  - Publications: publications.md
+
+plugins:
+  - search:
+      lang:
+        - en
+        - ja
+      separator: '[\s\-　、。，．]+'
+  - i18n:
+      docs_structure: suffix
+      fallback_to_default: true
+      reconfigure_material: true
+      reconfigure_search: true
+      languages:
+        - locale: en
+          name: English
+          default: true
+          build: true
+        - locale: ja
+          name: 日本語
+          build: true
+          site_description: >-
+            GPLUM-GPU：P3T 法による惑星形成 N 体シミュレーションコードの GPU 対応版。
+          nav_translations:
+            Home: ホーム
+            Quick-start guide: クイックスタート
+            Animation gallery: アニメーション
+            Publications: 論文
+
+markdown_extensions:
+  - attr_list
+  - md_in_html
+  - admonition
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.superfences
