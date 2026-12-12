@@ -14,7 +14,7 @@ Questions, bug reports and requests about GPLUM-GPU are welcome.
 
 ### GPLUM-GPU
 
-- :material-email-outline: [gplumgpu@gmail.com](mailto:gplumgpu@gmail.com)
+- :material-email-outline: gplumgpu [at] gmail.com
 - :fontawesome-brands-github: [github.com/GPLUM-GPUAdmin/GPLUM-GPU](https://github.com/GPLUM-GPUAdmin/GPLUM-GPU)
 
 </div>
