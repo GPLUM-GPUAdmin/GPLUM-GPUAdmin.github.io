@@ -335,3 +335,49 @@
 .md-typeset .pubs li {
   margin-bottom: 0.9em;
 }
+
+/* Contact: cards with plum icons */
+.contact-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  gap: 1rem;
+  margin: 1rem 0 1.5rem;
+}
+.contact-card {
+  padding: 0.2rem 1.1rem 0.6rem;
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-top: 4px solid var(--plum);
+  border-radius: 6px;
+  background-color: #ffffff;
+}
+.md-typeset .contact-card h3 {
+  margin: 0.9rem 0 0.5rem;
+  font-size: 0.9rem;
+}
+.md-typeset .contact-card ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.md-typeset .contact-card ul li {
+  margin: 0.45rem 0;
+  word-break: break-word;
+}
+.md-typeset .contact-card .twemoji {
+  width: 1.7em;
+  height: 1.7em;
+  margin-right: 0.45em;
+  padding: 0.3em;
+  border-radius: 50%;
+  background-color: var(--plum-wash);
+  color: var(--plum-ink);
+  vertical-align: middle;
+}
+.md-typeset .contact-card .twemoji svg {
+  width: 100%;
+  max-height: none;
+}
+.md-typeset .contact-note {
+  font-size: 0.7rem;
+  color: #444444;
+}

@@ -10,7 +10,7 @@ Every push to `main` rebuilds and publishes it through GitHub Actions
 
 | Path | Contents |
 |---|---|
-| `docs/index.md`, `quickstart.md`, `gallery.md`, `publications.md` | the four pages, in English |
+| `docs/index.md`, `quickstart.md`, `gallery.md`, `publications.md`, `contact.md` | the five pages, in English |
 | `docs/*.ja.md` | the same pages in Japanese |
 | `docs/assets/logos`, `videos`, `posters` | logos, animations and their still images |
 | `docs/stylesheets/extra.css` | colours and layout (white, black and the plum colour of the logo) |
