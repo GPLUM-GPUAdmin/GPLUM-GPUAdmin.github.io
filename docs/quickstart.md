@@ -287,8 +287,11 @@ The results are written into the directory `Results` (the parameter `output_dir`
 For this example, a healthy run looks like this:
 
 - The last step printed is `Time: 10.00000000`, and the run ends with a table of timings.
-- `Results` contains `snap000000.dat` to `snap000010.dat`, each with 3,001 lines
-  (one header line and 3,000 particles).
+- `Results` contains `snap000000.dat` to `snap000010.dat`. Each file has one
+  header line and one line per particle, so `snap000000.dat` has 3,001 lines.
+  When particles collide and merge, the number of particles decreases, and
+  later snapshots have fewer lines. The number of lines minus one should
+  equal `NumberOfParticle` printed at that time.
 - `EnergyError` stays very small, of the order of 10<sup>−12</sup>.
 
 The four ways of running solve the same problem. The serial and OpenMP runs
