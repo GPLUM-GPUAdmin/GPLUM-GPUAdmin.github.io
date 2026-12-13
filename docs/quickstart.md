@@ -15,10 +15,11 @@ run in four ways, from the simplest to the full GPU version:
 | 3 | [OpenMP + MPI (GPLUM)](#mpi) | processes × threads | + MPI |
 | 4 | [OpenMP + MPI + GPU (GPLUM-GPU)](#gpu) | processes × threads + GPUs | + NVIDIA GPU and CUDA |
 
-All four are built from the same source. Three switches of `src/Makefile` decide
-which one you get: `use_OpenMP`, `use_MPI` and `use_gpu_cuda`. With
-`use_gpu_cuda=no` the code runs on CPUs only, as GPLUM does; with
-`use_gpu_cuda=yes` the tree-force calculation runs on GPUs, and this is GPLUM-GPU.
+All four are built from the same source. Three options in `src/Makefile` decide
+which one you get: `use_OpenMP`, `use_MPI` and `use_gpu_cuda`. In the
+distributed `src/Makefile` all three are off, so a plain `make` gives the serial
+version. Without `use_gpu_cuda` the code runs on CPUs only, as GPLUM does; with
+`use_gpu_cuda` the tree-force calculation runs on GPUs, and this is GPLUM-GPU.
 
 If this is your first time, start with way 1 and go down the list. Each step
 adds one requirement, so when something fails you know which part to look at.
@@ -37,21 +38,26 @@ repository. Nothing else has to be installed.
 
 ### How building works
 
-You build in the directory `src`, and the result is one executable, `gplum.out`.
+The compiler and the options are set in `src/Makefile`. An option is off while
+its line starts with `#`, and on when the `#` is removed:
+
+```makefile
+#use_OpenMP = yes     # off
+use_OpenMP = yes      # on
+```
+
+After editing `src/Makefile`, build in the directory `src`. The result is one
+executable, `gplum.out`.
 
 ```bash
 cd src
 make clean
-make <switches>
+make
 ```
 
-The switches are written as `name=yes` or `name=no` after `make`. A switch given
-on the command line overrides the value written in `src/Makefile`, so you do not
-have to edit the Makefile.
-
 !!! warning "Always run `make clean` before `make`"
-    `make` does not notice that a switch has changed. Without `make clean` you
-    may keep running the previous executable.
+    `make` does not notice that `src/Makefile` has changed. Without
+    `make clean` you may keep running the previous executable.
 
 ### The example
 
@@ -69,24 +75,31 @@ cp /path/to/GPLUM-GPU/src/gplum.out .
 cp /path/to/GPLUM-GPU/sample/parameter.dat /path/to/GPLUM-GPU/sample/INIT3000.dat .
 ```
 
-!!! note "Why the examples below use `distributed_io=no`"
-    By default (`distributed_io=yes`) every MPI process reads and writes its own
-    file, which is what large runs need. The initial condition must then be
-    split into one file per process beforehand. With `distributed_io=no` the
-    program reads the single file `INIT3000.dat` and writes single snapshot
-    files, whatever the number of processes, which is simpler for a first test.
-    See [Larger runs](#larger) for the default mode.
+!!! note "Leave `distributed_io` off for this example"
+    In the distributed `src/Makefile`, `distributed_io` is off: the program
+    reads the single file `INIT3000.dat` and writes single snapshot files,
+    whatever the number of MPI processes. Large runs turn it on, so that every
+    MPI process reads and writes its own file; see [Larger runs](#larger).
 
 ## 1. Serial (GPLUM) { #serial }
 
 **You need:** a C++17 compiler (for example a recent GCC). Check with `g++ --version`.
+
+**Settings in `src/Makefile`:** none. Use the file as it is distributed.
+
+```makefile
+CC = g++ -std=c++17
+#use_OpenMP = yes
+#use_MPI = yes
+#use_gpu_cuda = yes
+```
 
 **Build:**
 
 ```bash
 cd /path/to/GPLUM-GPU/src
 make clean
-make CC="g++ -std=c++17" use_OpenMP=no use_MPI=no use_gpu_cuda=no distributed_io=no
+make
 ```
 
 **Run** (in the run directory prepared as above):
@@ -108,13 +121,16 @@ It ends with a table of timings. See [Check the result](#check).
 
 **You need:** the same compiler; GCC supports OpenMP without anything extra.
 
-**Build:** leave `use_OpenMP` at its default (`yes`).
+**Settings in `src/Makefile`:** turn on `use_OpenMP`.
 
-```bash
-cd /path/to/GPLUM-GPU/src
-make clean
-make CC="g++ -std=c++17" use_MPI=no use_gpu_cuda=no distributed_io=no
+```makefile
+CC = g++ -std=c++17
+use_OpenMP = yes
+#use_MPI = yes
+#use_gpu_cuda = yes
 ```
+
+**Build:** `make clean` and `make` in `src`, as before.
 
 **Run:** set the number of threads with `OMP_NUM_THREADS`.
 
@@ -137,13 +153,18 @@ Open MPI. Check with `mpicxx --version` and `mpirun --version`. On a cluster,
 MPI usually becomes available with a command such as `module load ompi`; use
 `module avail` to see the names on your machine.
 
-**Build:** use the MPI compiler wrapper as `CC`.
+**Settings in `src/Makefile`:** change `CC` to the MPI compiler, and turn on
+`use_OpenMP` and `use_MPI`.
 
-```bash
-cd /path/to/GPLUM-GPU/src
-make clean
-make CC="mpicxx -std=c++17" use_gpu_cuda=no distributed_io=no
+```makefile
+#CC = g++ -std=c++17
+CC = mpicxx -std=c++17
+use_OpenMP = yes
+use_MPI = yes
+#use_gpu_cuda = yes
 ```
+
+**Build:** `make clean` and `make` in `src`.
 
 **Run:** choose the number of MPI processes (`-np`) and of threads per process.
 
@@ -184,20 +205,30 @@ mpicxx --version    # the MPI compiler wrapper
 If `nvcc` is not found, CUDA is either not loaded (try `module load cuda`) or
 installed in a place that is not in your `PATH`.
 
-**Build:** `use_gpu_cuda` is `yes` by default. Two values depend on your machine.
+**Settings in `src/Makefile`:** use the MPI compiler and turn on all three options.
 
-| Switch | Meaning | How to find the value |
-|---|---|---|
-| `gpu_arch` | generation of the GPU | `90` for H100 / GH200, `80` for A100, `70` for V100 (model name from `nvidia-smi`) |
-| `CUDA_HOME` | directory where CUDA is installed (default `/usr/local/cuda`) | `which nvcc` prints `<CUDA_HOME>/bin/nvcc` |
-
-For a machine with A100 GPUs:
-
-```bash
-cd /path/to/GPLUM-GPU/src
-make clean
-make CC="mpicxx -std=c++17" gpu_arch=80 CUDA_HOME=/usr/local/cuda distributed_io=no
+```makefile
+CC = mpicxx -std=c++17
+use_OpenMP = yes
+use_MPI = yes
+use_gpu_cuda = yes
 ```
+
+Two more values, further down in `src/Makefile`, depend on your machine:
+
+| Setting | Meaning | How to find the value |
+|---|---|---|
+| `gpu_arch` | generation of the GPU (`90` in the distributed file) | `90` for H100 / GH200, `80` for A100, `70` for V100 (model name from `nvidia-smi`) |
+| `CUDA_HOME` | directory where CUDA is installed (`/usr/local/cuda` in the distributed file) | `which nvcc` prints `<CUDA_HOME>/bin/nvcc` |
+
+For a machine with A100 GPUs, for example:
+
+```makefile
+CUDA_HOME ?= /usr/local/cuda
+gpu_arch = 80
+```
+
+**Build:** `make clean` and `make` in `src`.
 
 **Run, simplest case: one MPI process per GPU.**
 
@@ -212,7 +243,7 @@ both. To restrict the GPUs that are used, set `CUDA_VISIBLE_DEVICES`
 (for example `export CUDA_VISIBLE_DEVICES=0`).
 
 **Run, usual case: several MPI processes share one GPU.** The parts of the
-calculation that stay on the CPU are parallelised over MPI processes, so
+calculation that stay on the CPU are parallelised with MPI and OpenMP, so
 GPLUM-GPU is normally run with several processes per GPU. For this, the
 NVIDIA Multi-Process Service (MPS) has to be running. The script
 `sample/run_cplab12.sh` starts MPS, starts the run, and stops MPS at the end:
@@ -238,8 +269,6 @@ machine, or remove it if your machine does not use modules.
       than the GPU. Rebuild with the right value (after `make clean`).
     - **Several processes on one GPU are very slow or fail**: MPS is not
       running. Use `sample/run_cplab12.sh`, or one process per GPU.
-    - Do not pass `CFLAGS` or `NVCC_FLAGS` on the `make` command line; this
-      removes the flags that the Makefile adds.
 
 ## Check the result { #check }
 
@@ -278,18 +307,17 @@ To continue a run that has stopped, add `-r`. The program then starts from
 
 **Generate the initial condition in the program.** With `makeInit = 1` in the
 parameter file, the program creates `n_init` planetesimals between `a_in` and
-`a_out` by itself, and `init_file` is not used. This also works with the default
-`distributed_io=yes`.
+`a_out` by itself, and `init_file` is not used.
 
-**Use per-process files.** For large numbers of particles, build with the
-default `distributed_io=yes` (simply leave out `distributed_io=no`). Every MPI
-process then writes its own snapshot file, with the process number at the end of
-the file name. An initial condition file has to be split in the same way before
-the run; the tool `analysis/split_snapshot.cpp` does this, and its usage is
-written at the top of that file.
+**Use per-process files.** For large numbers of particles, turn on
+`distributed_io` in `src/Makefile`. Every MPI process then writes its own
+snapshot file, with the process number at the end of the file name. An initial
+condition file has to be split in the same way before the run; the tool
+`analysis/split_snapshot.cpp` does this, and its usage is written at the top of
+that file. With `makeInit = 1` no splitting is needed.
 
 **Run on a supercomputer.** `sample/run_Miyabi.sh` is a job script for
-Miyabi-G (PBS, GH200, build with `gpu_arch=90`). It starts MPS on every node and
+Miyabi-G (PBS, GH200, `gpu_arch = 90`). It starts MPS on every node and
 then starts the run. Replace `YOUR_GROUP` with your project name and adjust the
 `#PBS -l select=...` line to the number of nodes, MPI processes per node and
 threads you want. `sample/run_Fugaku.sh` is the corresponding script for the CPU
@@ -297,10 +325,12 @@ version on Fugaku.
 
 ## Things that often go wrong
 
-- **A switch was changed but nothing changed.** Run `make clean` first.
+- **`src/Makefile` was changed but nothing changed.** Run `make clean` first.
+- **`make` fails with `mpi.h: No such file`.** `use_MPI` is on, but `CC` is
+  still `g++`. Change `CC` to `mpicxx`.
 - **The initial condition is not found, although the file is there.** The
-  executable was built with `distributed_io=yes` and looks for per-process
-  files. Rebuild with `distributed_io=no`, or split the file.
+  executable was built with `distributed_io` on and looks for per-process
+  files. Turn it off and rebuild, or split the file.
 - **A parameter seems to be ignored.** Parameter names are case-sensitive
   (`Header`, not `header`), and a name the program does not know is skipped
   without a message. Compare with `Results/param.dat`.
@@ -312,7 +342,7 @@ version on Fugaku.
 ## Where to go next
 
 - [User's Guide (PDF)](assets/UsersGuide_GPLUM-GPU_english.pdf): all Makefile
-  switches, all parameters, the file formats and the physics.
+  options, all parameters, the file formats and the physics.
 - `sample/parameter.dat`: every parameter with a short comment.
 - [Animation gallery](gallery.md) and [Publications](publications.md): what the
   code has been used for.

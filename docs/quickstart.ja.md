@@ -13,7 +13,7 @@ title: クイックスタート
 | 3 | [OpenMP + MPI (GPLUM)](#mpi) | プロセス並列 × スレッド並列 | 上記に加えて MPI |
 | 4 | [OpenMP + MPI + GPU (GPLUM-GPU)](#gpu) | プロセス並列 × スレッド並列 + GPU | 上記に加えて NVIDIA 製 GPU と CUDA |
 
-4 通りとも、同一のソースコードからコンパイルします。どの実行ファイルが作成されるかは、`src/Makefile` の 3 つのオプション `use_OpenMP`、`use_MPI`、`use_gpu_cuda` で決まります。`use_gpu_cuda` を `no` にすると、GPLUM と同様に CPU のみで計算します。`yes` にすると、ツリー法の重力計算を GPU で行います（GPLUM-GPU）。
+4 通りとも、同一のソースコードからコンパイルします。どの実行ファイルが作成されるかは、`src/Makefile` の 3 つのオプション `use_OpenMP`、`use_MPI`、`use_gpu_cuda` で決まります。配布されている `src/Makefile` では、3 つともデフォルトで不使用です。そのため、何も変更せずに `make` を実行すると serial 版が作成されます。`use_gpu_cuda` を使用しない場合は、GPLUM と同様に CPU のみで計算します。`use_gpu_cuda` を `yes` にすると、ツリー法の重力計算を GPU で行います（GPLUM-GPU）。
 
 初めて使用する場合は、1 から順に試すことをおすすめします。必要な環境が 1 つずつ増えていくので、問題が起きたときに原因を特定しやすくなります。
 
@@ -32,18 +32,23 @@ GPLUM-GPU が使用する FDPS と PIKG は、リポジトリに含まれてい�
 
 ### コンパイルの方法
 
-コンパイルするには、ディレクトリ `GPLUM-GPU/src` に移動し、以下のコマンドを実行してください。ディレクトリ `GPLUM-GPU/src` に実行ファイル `gplum.out` が作成されます。
+`src/Makefile` で、コンパイラやオプションの設定ができます。行頭に `#` が付いているオプションは不使用です。オプションを使用するには、行頭の `#` を削除してください。
+
+```makefile
+#use_OpenMP = yes     # 不使用
+use_OpenMP = yes      # 使用
+```
+
+`src/Makefile` を設定したら、ディレクトリ `GPLUM-GPU/src` に移動し、以下のコマンドを実行してください。ディレクトリ `GPLUM-GPU/src` に実行ファイル `gplum.out` が作成されます。
 
 ```bash
 cd src
 make clean
-make <オプション>
+make
 ```
 
-オプションは、`make` の後ろに `オプション名=yes` または `オプション名=no` の形で指定します。コマンドラインで指定したオプションは、`src/Makefile` の設定より優先されます。そのため、`src/Makefile` を書き換える必要はありません。
-
 !!! warning "`make` の前に必ず `make clean` を実行してください"
-    オプションを変更しても、`make` だけでは再コンパイルされません。`make clean` を実行しないと、変更前の実行ファイルがそのまま残ります。
+    `src/Makefile` を変更しても、`make` だけでは再コンパイルされません。`make clean` を実行しないと、変更前の実行ファイルがそのまま残ります。
 
 ### サンプルファイル
 
@@ -58,19 +63,28 @@ cp /path/to/GPLUM-GPU/src/gplum.out .
 cp /path/to/GPLUM-GPU/sample/parameter.dat /path/to/GPLUM-GPU/sample/INIT3000.dat .
 ```
 
-!!! note "以下の例で `distributed_io=no` を指定する理由"
-    デフォルト（`distributed_io=yes`）では、MPI の各プロセスがそれぞれ別のファイルを入出力します。大規模な計算ではこの方式が必要ですが、初期条件ファイルをあらかじめプロセスごとに分割しておかなければなりません。`distributed_io` を `no` にすると、プロセス数によらず、1 つの初期条件ファイル `INIT3000.dat` を読み込み、スナップショットも 1 つのファイルに出力します。デフォルトの方式については、[大規模な計算](#larger)を参照してください。
+!!! note "このサンプルでは `distributed_io` は不使用のままにしてください"
+    配布されている `src/Makefile` では、`distributed_io` はデフォルトで不使用です。この場合、MPI のプロセス数によらず、1 つの初期条件ファイル `INIT3000.dat` を読み込み、スナップショットも 1 つのファイルに出力します。大規模な計算では `distributed_io` を `yes` にして、MPI のプロセスごとに別のファイルを入出力します。詳しくは[大規模な計算](#larger)を参照してください。
 
 ## 1. Serial (GPLUM) { #serial }
 
 **必要な環境：** C++17 対応のコンパイラ（GCC など）。`g++ --version` で確認できます。
+
+**`src/Makefile` の設定：** 変更は不要です。配布されているファイルをそのまま使用します。
+
+```makefile
+CC = g++ -std=c++17
+#use_OpenMP = yes
+#use_MPI = yes
+#use_gpu_cuda = yes
+```
 
 **コンパイル：**
 
 ```bash
 cd /path/to/GPLUM-GPU/src
 make clean
-make CC="g++ -std=c++17" use_OpenMP=no use_MPI=no use_gpu_cuda=no distributed_io=no
+make
 ```
 
 **実行：** 上記で作成したディレクトリで、以下のように実行してください。
@@ -92,13 +106,16 @@ Time: 0.01562500  NumberOfParticle: 3000  NumberOfCol: 0  NumberOfFrag: 0
 
 **必要な環境：** Serial と同じコンパイラ。GCC では、OpenMP を追加のインストールなしで使用できます。
 
-**コンパイル：** `use_OpenMP` はデフォルトで `yes` なので、指定する必要はありません。
+**`src/Makefile` の設定：** `use_OpenMP` を `yes` にしてください。
 
-```bash
-cd /path/to/GPLUM-GPU/src
-make clean
-make CC="g++ -std=c++17" use_MPI=no use_gpu_cuda=no distributed_io=no
+```makefile
+CC = g++ -std=c++17
+use_OpenMP = yes
+#use_MPI = yes
+#use_gpu_cuda = yes
 ```
+
+**コンパイル：** Serial と同様に、ディレクトリ `src` で `make clean`、`make` を実行してください。
 
 **実行：** スレッド数は、環境変数 `OMP_NUM_THREADS` で指定します。
 
@@ -118,13 +135,17 @@ Number Of Threads Per Process:	4
 
 **必要な環境：** 上記に加えて、MPI ライブラリ。サンプルの実行スクリプトは Open MPI を想定しています。`mpicxx --version` と `mpirun --version` で確認できます。module コマンドを使用する計算機では、`module load ompi` などで使用可能になります。モジュール名は計算機によって異なるので、`module avail` で確認してください。
 
-**コンパイル：** `CC` に MPI 用のコンパイラ `mpicxx` を指定します。
+**`src/Makefile` の設定：** `CC` に MPI 用のコンパイラ `mpicxx` を指定し、`use_OpenMP` と `use_MPI` を `yes` にしてください。
 
-```bash
-cd /path/to/GPLUM-GPU/src
-make clean
-make CC="mpicxx -std=c++17" use_gpu_cuda=no distributed_io=no
+```makefile
+#CC = g++ -std=c++17
+CC = mpicxx -std=c++17
+use_OpenMP = yes
+use_MPI = yes
+#use_gpu_cuda = yes
 ```
+
+**コンパイル：** ディレクトリ `src` で `make clean`、`make` を実行してください。
 
 **実行：** MPI のプロセス数を `-np` で、プロセスあたりのスレッド数を `OMP_NUM_THREADS` で指定します。
 
@@ -161,20 +182,30 @@ mpicxx --version    # MPI 用のコンパイラ
 
 `nvcc` が見つからない場合は、CUDA が読み込まれていない（`module load cuda` などを試してください）か、インストール先が `PATH` に含まれていません。
 
-**コンパイル：** `use_gpu_cuda` はデフォルトで `yes` です。以下の 2 つは、使用する計算機に合わせて指定してください。
+**`src/Makefile` の設定：** `CC` に MPI 用のコンパイラを指定し、3 つのオプションをすべて `yes` にしてください。
 
-| オプション | 内容 | 値の確認方法 |
-|---|---|---|
-| `gpu_arch` | GPU のアーキテクチャ | H100 / GH200 は `90`、A100 は `80`、V100 は `70`（型番は `nvidia-smi` で確認） |
-| `CUDA_HOME` | CUDA のインストール先（デフォルトは `/usr/local/cuda`） | `which nvcc` の出力が `<CUDA_HOME>/bin/nvcc` |
-
-A100 を搭載した計算機の場合は、以下のようになります。
-
-```bash
-cd /path/to/GPLUM-GPU/src
-make clean
-make CC="mpicxx -std=c++17" gpu_arch=80 CUDA_HOME=/usr/local/cuda distributed_io=no
+```makefile
+CC = mpicxx -std=c++17
+use_OpenMP = yes
+use_MPI = yes
+use_gpu_cuda = yes
 ```
+
+さらに、`src/Makefile` の下のほうにある以下の 2 つを、使用する計算機に合わせて設定してください。
+
+| 設定 | 内容 | 値の確認方法 |
+|---|---|---|
+| `gpu_arch` | GPU のアーキテクチャ（配布されているファイルでは `90`） | H100 / GH200 は `90`、A100 は `80`、V100 は `70`（型番は `nvidia-smi` で確認） |
+| `CUDA_HOME` | CUDA のインストール先（配布されているファイルでは `/usr/local/cuda`） | `which nvcc` の出力が `<CUDA_HOME>/bin/nvcc` |
+
+例えば A100 を搭載した計算機の場合は、以下のようになります。
+
+```makefile
+CUDA_HOME ?= /usr/local/cuda
+gpu_arch = 80
+```
+
+**コンパイル：** ディレクトリ `src` で `make clean`、`make` を実行してください。
 
 **実行（1 GPU あたり 1 プロセスの場合）：** 最も簡単な実行方法です。
 
@@ -199,7 +230,6 @@ NRANKS=10 CORES_PER_NODE=40 bash run_cplab12.sh
     - **`.cu` ファイルのコンパイル時に `mpi.h: No such file` と表示される：** Makefile は `mpicxx --showme:compile` で Open MPI のインクルードパスを取得します。`CC` に指定したものと同じ Open MPI を読み込んでください。
     - **実行開始直後に GPU の処理で停止する：** `gpu_arch` が、使用する GPU より新しいアーキテクチャになっています。正しい値を指定して、`make clean` からコンパイルし直してください。
     - **1 台の GPU を複数のプロセスで共有すると極端に遅い、または異常終了する：** MPS が起動していません。`sample/run_cplab12.sh` を使用するか、1 GPU あたり 1 プロセスで実行してください。
-    - `make` のコマンドラインで `CFLAGS` や `NVCC_FLAGS` を指定しないでください。Makefile 内で追加されるオプションが無効になります。
 
 ## 結果の確認 { #check }
 
@@ -231,16 +261,17 @@ NRANKS=10 CORES_PER_NODE=40 bash run_cplab12.sh
 
 ## 大規模な計算 { #larger }
 
-**初期条件をプログラム内で作成する場合：** パラメータファイルで `makeInit` を `1` にすると、`a_in` から `a_out` の範囲に `n_init` 体の微惑星が作成されます。この場合、`init_file` は使用されません。デフォルトの `distributed_io=yes` のままで実行できます。
+**初期条件をプログラム内で作成する場合：** パラメータファイルで `makeInit` を `1` にすると、`a_in` から `a_out` の範囲に `n_init` 体の微惑星が作成されます。この場合、`init_file` は使用されません。
 
-**プロセスごとにファイルを入出力する場合：** 粒子数が多い計算では、デフォルトの `distributed_io=yes` でコンパイルしてください（`distributed_io=no` を指定しないだけです）。スナップショットファイルは、MPI のプロセスごとに、ファイル名の末尾にランク番号が付いたファイルとして出力されます。初期条件ファイルを使用する場合は、あらかじめ同じ形式に分割しておく必要があります。分割には `analysis/split_snapshot.cpp` を使用します。使用方法は、ソースファイルの冒頭の説明を参照してください。
+**プロセスごとにファイルを入出力する場合：** 粒子数が多い計算では、`src/Makefile` の `distributed_io` を `yes` にしてください。スナップショットファイルは、MPI のプロセスごとに、ファイル名の末尾にランク番号が付いたファイルとして出力されます。初期条件ファイルを使用する場合は、あらかじめ同じ形式に分割しておく必要があります。分割には `analysis/split_snapshot.cpp` を使用します。使用方法は、ソースファイルの冒頭の説明を参照してください。`makeInit` を `1` にする場合は、分割は不要です。
 
-**スーパーコンピュータで実行する場合：** `sample/run_Miyabi.sh` は、Miyabi-G（PBS、GH200、`gpu_arch=90` でコンパイル）用のジョブスクリプトです。全ノードで MPS を起動してから計算を実行します。`YOUR_GROUP` を自分のプロジェクト名に書き換え、`#PBS -l select=...` の行を、使用するノード数、ノードあたりの MPI プロセス数、スレッド数に合わせて設定してください。`sample/run_Fugaku.sh` は、富岳で CPU 版を実行するためのジョブスクリプトです。
+**スーパーコンピュータで実行する場合：** `sample/run_Miyabi.sh` は、Miyabi-G（PBS、GH200、`gpu_arch = 90`）用のジョブスクリプトです。全ノードで MPS を起動してから計算を実行します。`YOUR_GROUP` を自分のプロジェクト名に書き換え、`#PBS -l select=...` の行を、使用するノード数、ノードあたりの MPI プロセス数、スレッド数に合わせて設定してください。`sample/run_Fugaku.sh` は、富岳で CPU 版を実行するためのジョブスクリプトです。
 
 ## よくある問題
 
-- **オプションを変更したのに結果が変わらない：** `make clean` を実行してからコンパイルし直してください。
-- **初期条件ファイルがあるのに読み込めない：** 実行ファイルが `distributed_io=yes` でコンパイルされており、プロセスごとのファイルを読み込もうとしています。`distributed_io=no` でコンパイルし直すか、初期条件ファイルを分割してください。
+- **`src/Makefile` を変更したのに結果が変わらない：** `make clean` を実行してからコンパイルし直してください。
+- **コンパイル時に `mpi.h: No such file` と表示される：** `use_MPI` が `yes` で、`CC` が `g++` のままになっています。`CC` に `mpicxx` を指定してください。
+- **初期条件ファイルがあるのに読み込めない：** 実行ファイルが `distributed_io` を `yes` にしてコンパイルされており、プロセスごとのファイルを読み込もうとしています。`distributed_io` を不使用にしてコンパイルし直すか、初期条件ファイルを分割してください。
 - **パラメータの設定が反映されない：** パラメータ名は大文字と小文字を区別します（`header` ではなく `Header`）。定義されていないパラメータ名は、警告なしに無視されます。出力ディレクトリの `param.dat` で、計算に使用された値を確認してください。
 - **`dt_tree` は 2 のべき乗**（サンプルでは `2^-6`）、`dt_snap` はその整数倍でなければなりません。
 - **以前の計算結果が上書きされる：** 計算ごとに、別のディレクトリまたは別の `output_dir` を使用してください。
