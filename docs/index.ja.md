@@ -20,6 +20,7 @@ GPLUM-GPU は、P<sup>3</sup>T 法を用いた惑星系形成 *N* 体計算用�
 - **GPU による重力計算：** 計算時間の大部分を占めるツリー法の重力計算を、[FDPS](https://github.com/FDPS/FDPS) のマルチウォーク機能を用いて GPU で行います。
 - **並列化：** 同一のソースコードから、serial 版、OpenMP 版、OpenMP + MPI 版、OpenMP + MPI + GPU 版をコンパイルできます。MPI、OpenMP、NVIDIA Multi-Process Service により複数 GPU・複数ノードの計算機で動作し、Miyabi-G の 1,024 ノードで最大 10<sup>10</sup> 体の微惑星の計算を行っています。
 - **扱える物理過程：** 衝突合体・破壊、ガス抵抗、Type-I 惑星移動を、コンパイル時のオプションで使用できます。
+- **連星の積分：** 近接した連星を、Hermite 法の代わりに Kustaanheimo–Stiefel (KS) 正則化で積分できます。長時間存続する連星が形成される計算で使用します。
 
 <div class="animations__grid animations__grid--single">
   <figure class="animation">

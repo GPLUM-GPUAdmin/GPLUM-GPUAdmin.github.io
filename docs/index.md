@@ -35,6 +35,9 @@ machines equipped with NVIDIA GPUs.
 - **Physics for planet formation.** Collisions (perfect accretion and
   fragmentation models), aerodynamic gas drag and Type-I migration can be
   switched on when the code is built.
+- **Long-lived binaries.** Close binaries can be integrated with the
+  Kustaanheimo–Stiefel (KS) regularization scheme instead of the Hermite
+  scheme, which is useful when long-lived binaries form in a simulation.
 
 <div class="animations__grid animations__grid--single">
   <figure class="animation">

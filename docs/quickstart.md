@@ -281,7 +281,7 @@ The results are written into the directory `Results` (the parameter `output_dir`
 | `collision000001.dat`, … | records of collisions |
 | `remove000001.dat`, … | records of removed particles |
 | `snap_tmp.dat` | file for restarting |
-| `param.dat` | the parameters that were actually used |
+| `param.dat` | the parameters that were actually used, and the options of `src/Makefile` the executable was built with |
 | `time.log` | wall-clock time of each part of the calculation |
 
 For this example, a healthy run looks like this:
@@ -298,6 +298,18 @@ The four ways of running solve the same problem. The serial and OpenMP runs
 give identical numbers; with MPI or GPUs the last digits differ, because the
 order of the floating-point operations changes, but the energy error stays at
 the same level.
+
+To see which of the four ways a result came from, look at `param.dat`. It lists
+the options of `src/Makefile` that the executable was built with. For the GPU
+build on an A100, for example, the list begins as follows.
+
+```text
+Compile Options (src/Makefile):
+use_OpenMP                  = yes
+use_MPI                     = yes
+use_gpu_cuda                = yes
+gpu_arch                    = 80
+```
 
 To continue a run that has stopped, add `-r`. The program then starts from
 `snap_tmp.dat` in the output directory:
@@ -329,6 +341,8 @@ version on Fugaku.
 ## Things that often go wrong
 
 - **`src/Makefile` was changed but nothing changed.** Run `make clean` first.
+  The options the executable was actually built with are listed in
+  `Results/param.dat`.
 - **`make` fails with `mpi.h: No such file`.** `use_MPI` is on, but `CC` is
   still `g++`. Change `CC` to `mpicxx`.
 - **The initial condition is not found, although the file is there.** The
