@@ -24,10 +24,13 @@ machines equipped with NVIDIA GPUs.
     GPLUM-GPU: support for new versions of FDPS, new physics and numerical
     schemes, and bug fixes are added only here.
 
-    GPLUM-GPU does not need a GPU. The same source builds as a serial, OpenMP,
-    or OpenMP + MPI program that runs on CPUs only, so please use GPLUM-GPU for
-    CPU-only calculations as well. The [Quick-start guide](quickstart.md)
-    explains how to build and run the CPU-only versions.
+    GPLUM-GPU can also be built as a CPU-only code. The GPU is switched on or
+    off by an option at compile time (`use_gpu_cuda`). With it off, GPLUM-GPU
+    performs the same calculations as GPLUM on CPUs only, as a serial, OpenMP,
+    or OpenMP + MPI program, and needs neither a GPU nor CUDA. It is built on
+    FDPS 8.0a. Please use GPLUM-GPU for CPU-only calculations as well; the
+    [Quick-start guide](quickstart.md) explains how to build and run the
+    CPU-only versions.
 
 - **P<sup>3</sup>T scheme.** Distant forces are computed with a tree and a
   leapfrog integrator; close encounters are integrated with a fourth-order
