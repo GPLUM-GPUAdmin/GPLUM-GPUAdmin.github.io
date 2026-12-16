@@ -14,6 +14,8 @@ theme:
   font: false                # system fonts only; nothing is loaded from a font service
   logo: assets/logos/gplum_gpu_logo.png
   favicon: assets/logos/favicon.png
+  icon:
+    repo: fontawesome/brands/github
   palette:
     scheme: default
     primary: white
