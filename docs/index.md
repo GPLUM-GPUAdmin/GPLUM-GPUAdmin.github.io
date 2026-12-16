@@ -92,12 +92,7 @@ When you publish results obtained with GPLUM-GPU, please cite the following pape
 
 ## Contributors
 
-**Developer of GPLUM**
-
 - Yota Ishigaki: design and implementation of GPLUM
-
-**Developers of GPLUM-GPU**
-
 - [Tenri Jinno](https://tenri-jinno.github.io/): design, implementation and maintenance of GPLUM-GPU
 - [Ryutaro Iwakura](https://jmlab.jp/~iwakura/): design and implementation of the KS implementation; maintenance of GPLUM-GPU
 

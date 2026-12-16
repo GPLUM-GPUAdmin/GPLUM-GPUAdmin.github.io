@@ -71,12 +71,7 @@ GPLUM-GPU を使用して得られた成果を発表する際は、以下の論�
 
 ## Contributors
 
-**GPLUM の開発者**
-
 - 石城 陽太：GPLUM の設計・実装
-
-**GPLUM-GPU の開発者**
-
 - [神野 天里](https://tenri-jinno.github.io/)：GPLUM-GPU の設計・実装・保守
 - [岩倉 龍太郎](https://jmlab.jp/~iwakura/)：KS-implementation の設計・実装、GPLUM-GPU の保守
 
