@@ -8,12 +8,12 @@ title: クイックスタート
 
 | | 実行方法 | 並列化 | 必要な環境 |
 |---|---|---|---|
-| 1 | [Serial (GPLUM)](#serial) | なし | C++17 対応のコンパイラ |
-| 2 | [OpenMP (GPLUM)](#openmp) | スレッド並列 | OpenMP が使用可能な C++17 対応のコンパイラ |
-| 3 | [OpenMP + MPI (GPLUM)](#mpi) | プロセス並列 × スレッド並列 | 上記に加えて MPI |
-| 4 | [OpenMP + MPI + GPU (GPLUM-GPU)](#gpu) | プロセス並列 × スレッド並列 + GPU | 上記に加えて NVIDIA 製 GPU と CUDA |
+| 1 | [Serial](#serial) | なし | C++17 対応のコンパイラ |
+| 2 | [OpenMP](#openmp) | スレッド並列 | OpenMP が使用可能な C++17 対応のコンパイラ |
+| 3 | [OpenMP + MPI](#mpi) | プロセス並列 × スレッド並列 | 上記に加えて MPI |
+| 4 | [OpenMP + MPI + GPU](#gpu) | プロセス並列 × スレッド並列 + GPU | 上記に加えて NVIDIA 製 GPU と CUDA |
 
-4 通りとも、同一のソースコードからコンパイルします。どの実行ファイルが作成されるかは、`src/Makefile` の 3 つのオプション `use_OpenMP`、`use_MPI`、`use_gpu_cuda` で決まります。配布されている `src/Makefile` では、3 つともデフォルトで不使用です。そのため、何も変更せずに `make` を実行すると serial 版が作成されます。`use_gpu_cuda` を使用しない場合は、GPLUM と同様に CPU のみで計算します。`use_gpu_cuda` を `yes` にすると、ツリー法の重力計算を GPU で行います（GPLUM-GPU）。
+4 通りとも、同一のソースコードからコンパイルします。どの実行ファイルが作成されるかは、`src/Makefile` の 3 つのオプション `use_OpenMP`、`use_MPI`、`use_gpu_cuda` で決まります。配布されている `src/Makefile` では、3 つともデフォルトで不使用です。そのため、何も変更せずに `make` を実行すると serial 版が作成されます。`use_gpu_cuda` を使用しない場合は CPU のみで計算し、GPU と CUDA は必要ありません。`use_gpu_cuda` を `yes` にすると、ツリー法の重力計算を GPU で行います。これまで GPLUM で行っていた CPU のみの計算も含めて、4 通りとも GPLUM-GPU を使用してください。
 
 初めて使用する場合は、1 から順に試すことをおすすめします。必要な環境が 1 つずつ増えていくので、問題が起きたときに原因を特定しやすくなります。
 
@@ -66,7 +66,7 @@ cp /path/to/GPLUM-GPU/sample/parameter.dat /path/to/GPLUM-GPU/sample/INIT3000.da
 !!! note "このサンプルでは `distributed_io` は不使用のままにしてください"
     配布されている `src/Makefile` では、`distributed_io` はデフォルトで不使用です。この場合、MPI のプロセス数によらず、1 つの初期条件ファイル `INIT3000.dat` を読み込み、スナップショットも 1 つのファイルに出力します。大規模な計算では `distributed_io` を `yes` にして、MPI のプロセスごとに別のファイルを入出力します。詳しくは[大規模な計算](#larger)を参照してください。
 
-## 1. Serial (GPLUM) { #serial }
+## 1. Serial { #serial }
 
 **必要な環境：** C++17 対応のコンパイラ（GCC など）。`g++ --version` で確認できます。
 
@@ -102,7 +102,7 @@ Time: 0.01562500  NumberOfParticle: 3000  NumberOfCol: 0  NumberOfFrag: 0
 
 最後に計算時間の内訳が出力され、計算が終了します。結果の確認方法は、[結果の確認](#check)を参照してください。
 
-## 2. OpenMP (GPLUM) { #openmp }
+## 2. OpenMP { #openmp }
 
 **必要な環境：** Serial と同じコンパイラ。GCC では、OpenMP を追加のインストールなしで使用できます。
 
@@ -131,7 +131,7 @@ Number Of Processes:	1
 Number Of Threads Per Process:	4
 ```
 
-## 3. OpenMP + MPI (GPLUM) { #mpi }
+## 3. OpenMP + MPI { #mpi }
 
 **必要な環境：** 上記に加えて、MPI ライブラリ。サンプルの実行スクリプトは Open MPI を想定しています。`mpicxx --version` と `mpirun --version` で確認できます。module コマンドを使用する計算機では、`module load ompi` などで使用可能になります。モジュール名は計算機によって異なるので、`module avail` で確認してください。
 
@@ -170,7 +170,7 @@ cp /path/to/GPLUM-GPU/sample/run_cplab12_cpu.sh .
 NRANKS=10 CORES_PER_NODE=40 bash run_cplab12_cpu.sh
 ```
 
-## 4. OpenMP + MPI + GPU (GPLUM-GPU) { #gpu }
+## 4. OpenMP + MPI + GPU { #gpu }
 
 **必要な環境：** 上記に加えて、NVIDIA 製 GPU と CUDA Toolkit。コンパイルの前に、以下の 3 つを確認してください。
 

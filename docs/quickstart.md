@@ -10,16 +10,18 @@ run in four ways, from the simplest to the full GPU version:
 
 | | Way to run | Parallelisation | You need |
 |---|---|---|---|
-| 1 | [Serial (GPLUM)](#serial) | none | a C++17 compiler |
-| 2 | [OpenMP (GPLUM)](#openmp) | threads on one machine | a C++17 compiler with OpenMP |
-| 3 | [OpenMP + MPI (GPLUM)](#mpi) | processes × threads | + MPI |
-| 4 | [OpenMP + MPI + GPU (GPLUM-GPU)](#gpu) | processes × threads + GPUs | + NVIDIA GPU and CUDA |
+| 1 | [Serial](#serial) | none | a C++17 compiler |
+| 2 | [OpenMP](#openmp) | threads on one machine | a C++17 compiler with OpenMP |
+| 3 | [OpenMP + MPI](#mpi) | processes × threads | + MPI |
+| 4 | [OpenMP + MPI + GPU](#gpu) | processes × threads + GPUs | + NVIDIA GPU and CUDA |
 
 All four are built from the same source. Three options in `src/Makefile` decide
 which one you get: `use_OpenMP`, `use_MPI` and `use_gpu_cuda`. In the
 distributed `src/Makefile` all three are off, so a plain `make` gives the serial
-version. Without `use_gpu_cuda` the code runs on CPUs only, as GPLUM does; with
-`use_gpu_cuda` the tree-force calculation runs on GPUs, and this is GPLUM-GPU.
+version. Without `use_gpu_cuda` the code runs on CPUs only and needs neither a
+GPU nor CUDA; with `use_gpu_cuda` the tree-force calculation runs on GPUs.
+GPLUM-GPU is the code to use in all four cases, including CPU-only
+calculations for which GPLUM was used before.
 
 If this is your first time, start with way 1 and go down the list. Each step
 adds one requirement, so when something fails you know which part to look at.
@@ -81,7 +83,7 @@ cp /path/to/GPLUM-GPU/sample/parameter.dat /path/to/GPLUM-GPU/sample/INIT3000.da
     whatever the number of MPI processes. Large runs turn it on, so that every
     MPI process reads and writes its own file; see [Larger runs](#larger).
 
-## 1. Serial (GPLUM) { #serial }
+## 1. Serial { #serial }
 
 **You need:** a C++17 compiler (for example a recent GCC). Check with `g++ --version`.
 
@@ -117,7 +119,7 @@ Time: 0.01562500  NumberOfParticle: 3000  NumberOfCol: 0  NumberOfFrag: 0
 
 It ends with a table of timings. See [Check the result](#check).
 
-## 2. OpenMP (GPLUM) { #openmp }
+## 2. OpenMP { #openmp }
 
 **You need:** the same compiler; GCC supports OpenMP without anything extra.
 
@@ -146,7 +148,7 @@ Number Of Processes:	1
 Number Of Threads Per Process:	4
 ```
 
-## 3. OpenMP + MPI (GPLUM) { #mpi }
+## 3. OpenMP + MPI { #mpi }
 
 **You need:** in addition, an MPI library. The sample scripts are written for
 Open MPI. Check with `mpicxx --version` and `mpirun --version`. On a cluster,
@@ -191,7 +193,7 @@ cp /path/to/GPLUM-GPU/sample/run_cplab12_cpu.sh .
 NRANKS=10 CORES_PER_NODE=40 bash run_cplab12_cpu.sh
 ```
 
-## 4. OpenMP + MPI + GPU (GPLUM-GPU) { #gpu }
+## 4. OpenMP + MPI + GPU { #gpu }
 
 **You need:** in addition, an NVIDIA GPU and the CUDA Toolkit. Check all three
 parts before building:

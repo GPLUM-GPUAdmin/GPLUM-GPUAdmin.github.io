@@ -5,7 +5,6 @@ hide:
 ---
 
 <div class="logo-row">
-  <img src="/assets/logos/gplum_logo.png" alt="GPLUM のロゴ">
   <img src="/assets/logos/gplum_gpu_logo.png" alt="GPLUM-GPU のロゴ">
 </div>
 
@@ -15,6 +14,11 @@ GPLUM-GPU は、P<sup>3</sup>T 法を用いた惑星系形成 *N* 体計算用�
 { .lead }
 
 [GPLUM](https://github.com/YotaIshigaki/GPLUM)（Ishigaki et al. 2021）は、CPU を搭載したスーパーコンピュータ向けに並列化された惑星系形成 *N* 体計算用コードです。GPLUM-GPU は GPLUM を拡張し、NVIDIA 製 GPU を搭載した計算機で使用できるようにしたものです。微惑星円盤からの惑星形成過程を、個々の微惑星の重力相互作用・衝突まで含めて計算します。
+
+!!! note "GPLUM を使用している方は、GPLUM-GPU に移行してください"
+    GPLUM の保守は終了しています。今後は GPLUM-GPU で開発を続けます。新しいバージョンの FDPS への対応、物理過程・数値スキームの追加、バグの修正は、GPLUM-GPU でのみ行います。
+
+    GPLUM-GPU は GPU のない計算機でも使用できます。同一のソースコードから、CPU のみで計算する serial 版、OpenMP 版、OpenMP + MPI 版をコンパイルできます。CPU のみで計算する場合も、GPLUM-GPU を使用してください。コンパイルと実行の方法は、[クイックスタート](quickstart.md)を参照してください。
 
 - **P<sup>3</sup>T 法：** 遠方の粒子からの重力はツリー法とリープフロッグ法で、近接相互作用は独立タイムステップの 4 次 Hermite 法で積分します。カットオフ半径は、粒子の質量と中心星からの距離に応じて粒子ごとに決まります。
 - **GPU による重力計算：** 計算時間の大部分を占めるツリー法の重力計算を、[FDPS](https://github.com/FDPS/FDPS) のマルチウォーク機能を用いて GPU で行います。

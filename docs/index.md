@@ -5,7 +5,6 @@ hide:
 ---
 
 <div class="logo-row">
-  <img src="/assets/logos/gplum_logo.png" alt="GPLUM logo">
   <img src="/assets/logos/gplum_gpu_logo.png" alt="GPLUM-GPU logo">
 </div>
 
@@ -19,6 +18,16 @@ gravitational interactions, close encounters and collisions of every particle.
 GPLUM-GPU extends [GPLUM](https://github.com/YotaIshigaki/GPLUM)
 (Ishigaki et al. 2021), a parallel code written for CPU-based supercomputers, to
 machines equipped with NVIDIA GPUs.
+
+!!! note "If you use GPLUM, please move to GPLUM-GPU"
+    The original GPLUM is no longer maintained. Development continues in
+    GPLUM-GPU: support for new versions of FDPS, new physics and numerical
+    schemes, and bug fixes are added only here.
+
+    GPLUM-GPU does not need a GPU. The same source builds as a serial, OpenMP,
+    or OpenMP + MPI program that runs on CPUs only, so please use GPLUM-GPU for
+    CPU-only calculations as well. The [Quick-start guide](quickstart.md) shows
+    how.
 
 - **P<sup>3</sup>T scheme.** Distant forces are computed with a tree and a
   leapfrog integrator; close encounters are integrated with a fourth-order
