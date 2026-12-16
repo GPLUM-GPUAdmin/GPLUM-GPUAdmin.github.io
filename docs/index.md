@@ -26,8 +26,8 @@ machines equipped with NVIDIA GPUs.
 
     GPLUM-GPU does not need a GPU. The same source builds as a serial, OpenMP,
     or OpenMP + MPI program that runs on CPUs only, so please use GPLUM-GPU for
-    CPU-only calculations as well. The [Quick-start guide](quickstart.md) shows
-    how.
+    CPU-only calculations as well. The [Quick-start guide](quickstart.md)
+    explains how to build and run the CPU-only versions.
 
 - **P<sup>3</sup>T scheme.** Distant forces are computed with a tree and a
   leapfrog integrator; close encounters are integrated with a fourth-order
