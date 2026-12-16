@@ -22,7 +22,7 @@ GPLUM-GPU は、P<sup>3</sup>T 法を用いた惑星系形成 *N* 体計算用�
 
 - **P<sup>3</sup>T 法：** 遠方の粒子からの重力はツリー法とリープフロッグ法で、近接相互作用は独立タイムステップの 4 次 Hermite 法で積分します。カットオフ半径は、粒子の質量と中心星からの距離に応じて粒子ごとに決まります。
 - **GPU による重力計算：** 計算時間の大部分を占めるツリー法の重力計算を、[FDPS](https://github.com/FDPS/FDPS) のマルチウォーク機能を用いて GPU で行います。
-- **並列化：** 同一のソースコードから、serial 版、OpenMP 版、OpenMP + MPI 版、OpenMP + MPI + GPU 版をコンパイルできます。MPI、OpenMP、NVIDIA Multi-Process Service により複数 GPU・複数ノードの計算機で動作し、Miyabi-G の 1,024 ノードで最大 10<sup>10</sup> 体の微惑星の計算を行っています。
+- **並列化：** 同一のソースコードから、serial 版、OpenMP 版、OpenMP + MPI 版、OpenMP + MPI + GPU 版をコンパイルできます。MPI、OpenMP、NVIDIA Multi-Process Service により複数 GPU・複数ノードの計算機で動作し、Miyabi-G の 1,024 ノード（CPU 73,728 コア、NVIDIA H100 GPU 1,024 基）で最大 10<sup>10</sup> 体の微惑星の計算を行っています。GPU を使用しない CPU 版は、富岳の 361 ノード（CPU 17,328 コア）でも動作しています。
 - **扱える物理過程：** 衝突合体・破壊、ガス抵抗、Type-I 惑星移動を、コンパイル時のオプションで使用できます。
 - **連星の積分：** 近接した連星を、Hermite 法の代わりに Kustaanheimo–Stiefel (KS) 正則化で積分できます。長時間存続する連星が形成される計算で使用します。
 

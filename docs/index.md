@@ -42,8 +42,9 @@ machines equipped with NVIDIA GPUs.
 - **From a laptop to a supercomputer.** The same source builds as a serial,
   OpenMP, MPI + OpenMP, or MPI + OpenMP + GPU program. With MPI, OpenMP and the
   NVIDIA Multi-Process Service it runs on multi-GPU, multi-node systems; runs
-  with up to 10<sup>10</sup> planetesimals on 1,024 nodes of Miyabi-G have been
-  carried out.
+  with up to 10<sup>10</sup> planetesimals have been carried out on 1,024 nodes
+  of Miyabi-G (73,728 CPU cores and 1,024 NVIDIA H100 GPUs). Built without
+  GPUs, it also runs on 361 nodes of Fugaku (17,328 CPU cores).
 - **Physics for planet formation.** Collisions (perfect accretion and
   fragmentation models), aerodynamic gas drag and Type-I migration can be
   switched on when the code is built.
