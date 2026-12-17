@@ -33,7 +33,7 @@ GPLUM-GPU は、P<sup>3</sup>T 法を用いた惑星系形成 *N* 体計算用�
       <span class="animation__play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
     </button>
     <figcaption>
-      <p class="animation__title">GPLUM-GPU による微惑星円盤からの惑星形成過程の計算 [Jinno et al., under review]</p>
+      <p class="animation__title">GPLUM-GPU による微惑星円盤からの惑星形成過程の計算</p>
       <p class="animation__credit">その他のアニメーションは<a href="gallery/">アニメーション</a>のページを参照してください。</p>
     </figcaption>
   </figure>

@@ -59,7 +59,7 @@ machines equipped with NVIDIA GPUs.
       <span class="animation__play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
     </button>
     <figcaption>
-      <p class="animation__title">Planet formation from a planetesimal disk, computed with GPLUM-GPU [Jinno et al., under review]</p>
+      <p class="animation__title">Planet formation from a planetesimal disk, computed with GPLUM-GPU</p>
       <p class="animation__credit">More animations are in the <a href="gallery/">Animation gallery</a>.</p>
     </figcaption>
   </figure>
