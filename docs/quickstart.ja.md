@@ -163,11 +163,11 @@ Number Of Threads Per Process:	2
 
 > （MPI のプロセス数）×（プロセスあたりの OpenMP のスレッド数）＝（使用する CPU コア数）
 
-例えば 40 コアを使用する場合は、10 プロセス × 4 スレッドとします。`sample/run_cplab12_cpu.sh` は、スレッド数の計算と各プロセスのコアへの割り当てを行ったうえで計算を実行するスクリプトです。以下のように使用します。
+例えば 40 コアを使用する場合は、10 プロセス × 4 スレッドとします。`sample/run_single_node_cpu.sh` は、スレッド数の計算と各プロセスのコアへの割り当てを行ったうえで計算を実行するスクリプトです。以下のように使用します。
 
 ```bash
-cp /path/to/GPLUM-GPU/sample/run_cplab12_cpu.sh .
-NRANKS=10 CORES_PER_NODE=40 bash run_cplab12_cpu.sh
+cp /path/to/GPLUM-GPU/sample/run_single_node_cpu.sh .
+NRANKS=10 CORES_PER_NODE=40 bash run_single_node_cpu.sh
 ```
 
 ## 4. OpenMP + MPI + GPU { #gpu }
@@ -216,11 +216,11 @@ mpirun -np 1 ./gplum.out -p parameter.dat
 
 MPI の各プロセスは、GPU を 1 台使用します。ランク *r* のプロセスには、*r* mod（使用可能な GPU の数）番の GPU が割り当てられます。したがって、GPU が 2 台ある計算機で `mpirun -np 2` とすると、両方の GPU が使用されます。使用する GPU を制限する場合は、環境変数 `CUDA_VISIBLE_DEVICES` を設定してください（例：`export CUDA_VISIBLE_DEVICES=0`）。
 
-**実行（1 台の GPU を複数のプロセスで共有する場合）：** GPLUM-GPU では、GPU で行う重力計算以外の部分は MPI と OpenMP で並列化されています。そのため通常は、1 GPU あたり複数のプロセスで実行します。この場合は、NVIDIA Multi-Process Service (MPS) を起動しておく必要があります。`sample/run_cplab12.sh` は、MPS の起動、計算の実行、MPS の終了を行うスクリプトです。以下のように使用します。
+**実行（1 台の GPU を複数のプロセスで共有する場合）：** GPLUM-GPU では、GPU で行う重力計算以外の部分は MPI と OpenMP で並列化されています。そのため通常は、1 GPU あたり複数のプロセスで実行します。この場合は、NVIDIA Multi-Process Service (MPS) を起動しておく必要があります。`sample/run_single_node_gpu.sh` は、MPS の起動、計算の実行、MPS の終了を行うスクリプトです。以下のように使用します。
 
 ```bash
-cp /path/to/GPLUM-GPU/sample/run_cplab12.sh .
-NRANKS=10 CORES_PER_NODE=40 bash run_cplab12.sh
+cp /path/to/GPLUM-GPU/sample/run_single_node_gpu.sh .
+NRANKS=10 CORES_PER_NODE=40 bash run_single_node_gpu.sh
 ```
 
 `NRANKS` は GPU を共有する MPI のプロセス数、`CORES_PER_NODE` は使用する CPU コア数です。スレッド数は `CORES_PER_NODE / NRANKS` となります。スクリプト内の `module load gcc cuda ompi` は、使用する計算機のモジュール名に書き換えてください。module コマンドを使用しない計算機では、この行を削除してください。
@@ -229,7 +229,7 @@ NRANKS=10 CORES_PER_NODE=40 bash run_cplab12.sh
     - **コンパイル時に `nvcc: command not found` または `cuda_runtime.h: No such file` と表示される：** `CUDA_HOME` が CUDA のインストール先になっていません。
     - **`.cu` ファイルのコンパイル時に `mpi.h: No such file` と表示される：** Makefile は `mpicxx --showme:compile` で Open MPI のインクルードパスを取得します。`CC` に指定したものと同じ Open MPI を読み込んでください。
     - **実行開始直後に GPU の処理で停止する：** `gpu_arch` が、使用する GPU より新しいアーキテクチャになっています。正しい値を指定して、`make clean` からコンパイルし直してください。
-    - **1 台の GPU を複数のプロセスで共有すると極端に遅い、または異常終了する：** MPS が起動していません。`sample/run_cplab12.sh` を使用するか、1 GPU あたり 1 プロセスで実行してください。
+    - **1 台の GPU を複数のプロセスで共有すると極端に遅い、または異常終了する：** MPS が起動していません。`sample/run_single_node_gpu.sh` を使用するか、1 GPU あたり 1 プロセスで実行してください。
 
 ## 結果の確認 { #check }
 
@@ -275,7 +275,7 @@ gpu_arch                    = 80
 
 **プロセスごとにファイルを入出力する場合：** 粒子数が多い計算では、`src/Makefile` の `distributed_io` を `yes` にしてください。スナップショットファイルは、MPI のプロセスごとに、ファイル名の末尾にランク番号が付いたファイルとして出力されます。初期条件ファイルを使用する場合は、あらかじめ同じ形式に分割しておく必要があります。分割には `analysis/split_snapshot.cpp` を使用します。使用方法は、ソースファイルの冒頭の説明を参照してください。`makeInit` を `1` にする場合は、分割は不要です。
 
-**スーパーコンピュータで実行する場合：** `sample/run_Miyabi.sh` は、Miyabi-G（PBS、GH200、`gpu_arch = 90`）用のジョブスクリプトです。全ノードで MPS を起動してから計算を実行します。`YOUR_GROUP` を自分のプロジェクト名に書き換え、`#PBS -l select=...` の行を、使用するノード数、ノードあたりの MPI プロセス数、スレッド数に合わせて設定してください。`sample/run_Fugaku.sh` は、富岳で CPU 版を実行するためのジョブスクリプトです。
+**スーパーコンピュータで実行する場合：** `sample/run_Miyabi.sh` は、Miyabi-G（PBS、GH200、`gpu_arch = 90`）用のジョブスクリプトです。全ノードで MPS を起動してから計算を実行します。`YOUR_GROUP` を自分のプロジェクト名に書き換え、`#PBS -l select=...` の行を、使用するノード数、ノードあたりの MPI プロセス数、スレッド数に合わせて設定してください。`sample/run_CfCA.sh` は、国立天文台 CfCA の GPU クラスタ（Slurm、A100、`gpu_arch = 80`）用のジョブスクリプトです。`sample/run_Fugaku.sh` は、富岳で CPU 版を実行するためのジョブスクリプトです。
 
 ## よくある問題
 

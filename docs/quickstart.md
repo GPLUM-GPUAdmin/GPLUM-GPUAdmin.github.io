@@ -185,12 +185,12 @@ Choose the two numbers so that
 > (MPI processes) × (OpenMP threads per process) = (CPU cores you use).
 
 For example, on 40 cores you can use 10 processes × 4 threads. The script
-`sample/run_cplab12_cpu.sh` does this calculation, binds each process to its own
+`sample/run_single_node_cpu.sh` does this calculation, binds each process to its own
 cores and starts the run:
 
 ```bash
-cp /path/to/GPLUM-GPU/sample/run_cplab12_cpu.sh .
-NRANKS=10 CORES_PER_NODE=40 bash run_cplab12_cpu.sh
+cp /path/to/GPLUM-GPU/sample/run_single_node_cpu.sh .
+NRANKS=10 CORES_PER_NODE=40 bash run_single_node_cpu.sh
 ```
 
 ## 4. OpenMP + MPI + GPU { #gpu }
@@ -248,11 +248,11 @@ both. To restrict the GPUs that are used, set `CUDA_VISIBLE_DEVICES`
 calculation that stay on the CPU are parallelised with MPI and OpenMP, so
 GPLUM-GPU is normally run with several processes per GPU. For this, the
 NVIDIA Multi-Process Service (MPS) has to be running. The script
-`sample/run_cplab12.sh` starts MPS, starts the run, and stops MPS at the end:
+`sample/run_single_node_gpu.sh` starts MPS, starts the run, and stops MPS at the end:
 
 ```bash
-cp /path/to/GPLUM-GPU/sample/run_cplab12.sh .
-NRANKS=10 CORES_PER_NODE=40 bash run_cplab12.sh
+cp /path/to/GPLUM-GPU/sample/run_single_node_gpu.sh .
+NRANKS=10 CORES_PER_NODE=40 bash run_single_node_gpu.sh
 ```
 
 `NRANKS` is the number of MPI processes sharing the GPU, and `CORES_PER_NODE`
@@ -270,7 +270,7 @@ machine, or remove it if your machine does not use modules.
     - **The run stops at start-up on the GPU**: the value of `gpu_arch` is newer
       than the GPU. Rebuild with the right value (after `make clean`).
     - **Several processes on one GPU are very slow or fail**: MPS is not
-      running. Use `sample/run_cplab12.sh`, or one process per GPU.
+      running. Use `sample/run_single_node_gpu.sh`, or one process per GPU.
 
 ## Check the result { #check }
 
@@ -337,8 +337,9 @@ that file. With `makeInit = 1` no splitting is needed.
 Miyabi-G (PBS, GH200, `gpu_arch = 90`). It starts MPS on every node and
 then starts the run. Replace `YOUR_GROUP` with your project name and adjust the
 `#PBS -l select=...` line to the number of nodes, MPI processes per node and
-threads you want. `sample/run_Fugaku.sh` is the corresponding script for the CPU
-version on Fugaku.
+threads you want. `sample/run_CfCA.sh` is a job script for the GPU cluster of
+CfCA, NAOJ (Slurm, A100, `gpu_arch = 80`). `sample/run_Fugaku.sh` is the
+corresponding script for the CPU version on Fugaku.
 
 ## Things that often go wrong
 
