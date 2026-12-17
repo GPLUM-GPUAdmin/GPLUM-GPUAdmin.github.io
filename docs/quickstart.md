@@ -49,13 +49,16 @@ use_OpenMP = yes      # on
 ```
 
 After editing `src/Makefile`, build in the directory `src`. The result is one
-executable, `gplum.out`.
+executable, `src/gplum.out`.
 
 ```bash
 cd src
 make clean
 make
+cd ..
 ```
+
+The last line returns to the top directory `GPLUM-GPU`.
 
 !!! warning "Always run `make clean` before `make`"
     `make` does not notice that `src/Makefile` has changed. Without
@@ -68,14 +71,27 @@ initial condition, `INIT3000.dat` (3,000 equal-mass planetesimals between 0.9 an
 1.1 au). The parameter file runs this system up to `t_end = 10`. The time unit is
 1 yr / 2π, so this is about 1.6 years, and it takes several seconds on a laptop.
 
-For each way of running, make a new directory and copy three files into it:
+### Where the runs are made
 
-```bash
-mkdir -p ~/gplum_test/serial
-cd ~/gplum_test/serial
-cp /path/to/GPLUM-GPU/src/gplum.out .
-cp /path/to/GPLUM-GPU/sample/parameter.dat /path/to/GPLUM-GPU/sample/INIT3000.dat .
+Each way of running gets its own run directory inside the `GPLUM-GPU`
+directory, under `test_run`. The executable, the parameter file and the initial
+condition are copied into it. After all four ways, the directory looks like
+this:
+
+```text
+GPLUM-GPU/
+├── src/            source code; make creates gplum.out here
+├── sample/         parameter.dat, INIT3000.dat and the sample scripts
+└── test_run/       made in the steps below
+    ├── serial/     way 1
+    ├── openmp/     way 2
+    ├── mpi/        way 3
+    └── gpu/        way 4
 ```
+
+Every section below lists all the steps for one way of running. Each one
+starts and ends in the top directory `GPLUM-GPU`, the directory that
+`git clone` created.
 
 !!! note "Leave `distributed_io` off for this example"
     In the distributed `src/Makefile`, `distributed_io` is off: the program
@@ -87,7 +103,8 @@ cp /path/to/GPLUM-GPU/sample/parameter.dat /path/to/GPLUM-GPU/sample/INIT3000.da
 
 **You need:** a C++17 compiler (for example a recent GCC). Check with `g++ --version`.
 
-**Settings in `src/Makefile`:** none. Use the file as it is distributed.
+**Step 1: Set `src/Makefile`.** Nothing has to be changed. Use the file as it
+is distributed:
 
 ```makefile
 CC = g++ -std=c++17
@@ -96,15 +113,26 @@ CC = g++ -std=c++17
 #use_gpu_cuda = yes
 ```
 
-**Build:**
+**Step 2: Build.** In the top directory `GPLUM-GPU`:
 
 ```bash
-cd /path/to/GPLUM-GPU/src
+cd src
 make clean
 make
+cd ..
 ```
 
-**Run** (in the run directory prepared as above):
+**Step 3: Make the run directory** `test_run/serial` and copy the executable,
+the parameter file and the initial condition into it:
+
+```bash
+mkdir -p test_run/serial
+cd test_run/serial
+cp ../../src/gplum.out .
+cp ../../sample/parameter.dat ../../sample/INIT3000.dat .
+```
+
+**Step 4: Run.** You are now in `GPLUM-GPU/test_run/serial`:
 
 ```bash
 ./gplum.out -p parameter.dat
@@ -117,13 +145,20 @@ Time: 0.01562500  NumberOfParticle: 3000  NumberOfCol: 0  NumberOfFrag: 0
                   HardEnergyError: 2.191630556347455e-15  EnergyError: 1.996749671958918e-13  MaxEnergyError: 1.996749671958918e-13
 ```
 
-It ends with a table of timings. See [Check the result](#check).
+It ends with a table of timings. The results are in
+`GPLUM-GPU/test_run/serial/Results`; see [Check the result](#check).
+
+**Step 5: Return to the top directory.**
+
+```bash
+cd ../..
+```
 
 ## 2. OpenMP { #openmp }
 
 **You need:** the same compiler; GCC supports OpenMP without anything extra.
 
-**Settings in `src/Makefile`:** turn on `use_OpenMP`.
+**Step 1: Set `src/Makefile`.** Turn on `use_OpenMP`:
 
 ```makefile
 CC = g++ -std=c++17
@@ -132,9 +167,27 @@ use_OpenMP = yes
 #use_gpu_cuda = yes
 ```
 
-**Build:** `make clean` and `make` in `src`, as before.
+**Step 2: Build.** In the top directory `GPLUM-GPU`:
 
-**Run:** set the number of threads with `OMP_NUM_THREADS`.
+```bash
+cd src
+make clean
+make
+cd ..
+```
+
+**Step 3: Make the run directory** `test_run/openmp` and copy the files into
+it. The executable has to be copied again, because it has just been rebuilt:
+
+```bash
+mkdir -p test_run/openmp
+cd test_run/openmp
+cp ../../src/gplum.out .
+cp ../../sample/parameter.dat ../../sample/INIT3000.dat .
+```
+
+**Step 4: Run.** You are now in `GPLUM-GPU/test_run/openmp`. Set the number of
+threads with `OMP_NUM_THREADS`:
 
 ```bash
 export OMP_NUM_THREADS=4
@@ -148,6 +201,12 @@ Number Of Processes:	1
 Number Of Threads Per Process:	4
 ```
 
+**Step 5: Return to the top directory.**
+
+```bash
+cd ../..
+```
+
 ## 3. OpenMP + MPI { #mpi }
 
 **You need:** in addition, an MPI library. The sample scripts are written for
@@ -155,8 +214,8 @@ Open MPI. Check with `mpicxx --version` and `mpirun --version`. On a cluster,
 MPI usually becomes available with a command such as `module load ompi`; use
 `module avail` to see the names on your machine.
 
-**Settings in `src/Makefile`:** change `CC` to the MPI compiler, and turn on
-`use_OpenMP` and `use_MPI`.
+**Step 1: Set `src/Makefile`.** Change `CC` to the MPI compiler, and turn on
+`use_OpenMP` and `use_MPI`:
 
 ```makefile
 #CC = g++ -std=c++17
@@ -166,14 +225,33 @@ use_MPI = yes
 #use_gpu_cuda = yes
 ```
 
-**Build:** `make clean` and `make` in `src`.
+**Step 2: Build.** In the top directory `GPLUM-GPU`:
 
-**Run:** choose the number of MPI processes (`-np`) and of threads per process.
+```bash
+cd src
+make clean
+make
+cd ..
+```
+
+**Step 3: Make the run directory** `test_run/mpi` and copy the files into it:
+
+```bash
+mkdir -p test_run/mpi
+cd test_run/mpi
+cp ../../src/gplum.out .
+cp ../../sample/parameter.dat ../../sample/INIT3000.dat .
+```
+
+**Step 4: Run.** You are now in `GPLUM-GPU/test_run/mpi`. Choose the number of
+MPI processes (`-np`) and of threads per process (`OMP_NUM_THREADS`):
 
 ```bash
 export OMP_NUM_THREADS=2
 mpirun -np 2 ./gplum.out -p parameter.dat
 ```
+
+Near the top of the output, check both numbers:
 
 ```text
 Number Of Processes:	2
@@ -184,13 +262,24 @@ Choose the two numbers so that
 
 > (MPI processes) × (OpenMP threads per process) = (CPU cores you use).
 
-For example, on 40 cores you can use 10 processes × 4 threads. The script
-`sample/run_single_node_cpu.sh` does this calculation, binds each process to its own
-cores and starts the run:
+**Step 4, with the sample script instead.** For example, on 40 cores you can
+use 10 processes × 4 threads. The script `sample/run_single_node_cpu.sh`
+calculates the number of threads, binds each process to its own cores and
+starts the run. In the same run directory, `GPLUM-GPU/test_run/mpi`:
 
 ```bash
-cp /path/to/GPLUM-GPU/sample/run_single_node_cpu.sh .
+cp ../../sample/run_single_node_cpu.sh .
 NRANKS=10 CORES_PER_NODE=40 bash run_single_node_cpu.sh
+```
+
+`NRANKS` is the number of MPI processes and `CORES_PER_NODE` the number of CPU
+cores you use. A second run in the same directory overwrites the `Results` of
+the first one.
+
+**Step 5: Return to the top directory.**
+
+```bash
+cd ../..
 ```
 
 ## 4. OpenMP + MPI + GPU { #gpu }
@@ -207,7 +296,8 @@ mpicxx --version    # the MPI compiler wrapper
 If `nvcc` is not found, CUDA is either not loaded (try `module load cuda`) or
 installed in a place that is not in your `PATH`.
 
-**Settings in `src/Makefile`:** use the MPI compiler and turn on all three options.
+**Step 1: Set `src/Makefile`.** Use the MPI compiler and turn on all three
+options:
 
 ```makefile
 CC = mpicxx -std=c++17
@@ -230,9 +320,26 @@ CUDA_HOME ?= /usr/local/cuda
 gpu_arch = 80
 ```
 
-**Build:** `make clean` and `make` in `src`.
+**Step 2: Build.** In the top directory `GPLUM-GPU`:
 
-**Run, simplest case: one MPI process per GPU.**
+```bash
+cd src
+make clean
+make
+cd ..
+```
+
+**Step 3: Make the run directory** `test_run/gpu` and copy the files into it:
+
+```bash
+mkdir -p test_run/gpu
+cd test_run/gpu
+cp ../../src/gplum.out .
+cp ../../sample/parameter.dat ../../sample/INIT3000.dat .
+```
+
+**Step 4: Run, simplest case: one MPI process per GPU.** You are now in
+`GPLUM-GPU/test_run/gpu`:
 
 ```bash
 export OMP_NUM_THREADS=8
@@ -244,14 +351,15 @@ Each MPI process uses one GPU: process number *r* uses GPU number
 both. To restrict the GPUs that are used, set `CUDA_VISIBLE_DEVICES`
 (for example `export CUDA_VISIBLE_DEVICES=0`).
 
-**Run, usual case: several MPI processes share one GPU.** The parts of the
+**Step 4, usual case: several MPI processes share one GPU.** The parts of the
 calculation that stay on the CPU are parallelised with MPI and OpenMP, so
 GPLUM-GPU is normally run with several processes per GPU. For this, the
 NVIDIA Multi-Process Service (MPS) has to be running. The script
-`sample/run_single_node_gpu.sh` starts MPS, starts the run, and stops MPS at the end:
+`sample/run_single_node_gpu.sh` starts MPS, starts the run, and stops MPS at
+the end. In the same run directory, `GPLUM-GPU/test_run/gpu`:
 
 ```bash
-cp /path/to/GPLUM-GPU/sample/run_single_node_gpu.sh .
+cp ../../sample/run_single_node_gpu.sh .
 NRANKS=10 CORES_PER_NODE=40 bash run_single_node_gpu.sh
 ```
 
@@ -259,7 +367,14 @@ NRANKS=10 CORES_PER_NODE=40 bash run_single_node_gpu.sh
 the number of CPU cores you use; the number of threads is
 `CORES_PER_NODE / NRANKS`. The script loads its software with
 `module load gcc cuda ompi`; change this line to the module names of your
-machine, or remove it if your machine does not use modules.
+machine, or remove it if your machine does not use modules. A second run in
+the same directory overwrites the `Results` of the first one.
+
+**Step 5: Return to the top directory.**
+
+```bash
+cd ../..
+```
 
 ??? note "Common problems with the GPU build"
     - **`nvcc: command not found` or `cuda_runtime.h: No such file`** during
@@ -274,7 +389,9 @@ machine, or remove it if your machine does not use modules.
 
 ## Check the result { #check }
 
-The results are written into the directory `Results` (the parameter `output_dir`):
+The results are written into the directory `Results` (the parameter
+`output_dir`) inside the run directory. For the serial run, this is
+`GPLUM-GPU/test_run/serial/Results`.
 
 | File | Contents |
 |---|---|
@@ -313,8 +430,9 @@ use_gpu_cuda                = yes
 gpu_arch                    = 80
 ```
 
-To continue a run that has stopped, add `-r`. The program then starts from
-`snap_tmp.dat` in the output directory:
+To continue a run that has stopped, add `-r` and start the program in the same
+run directory. The program then starts from `snap_tmp.dat` in the output
+directory:
 
 ```bash
 ./gplum.out -p parameter.dat -r

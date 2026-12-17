@@ -45,7 +45,10 @@ use_OpenMP = yes      # 使用
 cd src
 make clean
 make
+cd ..
 ```
+
+最後の行で、ディレクトリ `GPLUM-GPU` に戻ります。
 
 !!! warning "`make` の前に必ず `make clean` を実行してください"
     `src/Makefile` を変更しても、`make` だけでは再コンパイルされません。`make clean` を実行しないと、変更前の実行ファイルがそのまま残ります。
@@ -54,14 +57,22 @@ make
 
 サンプルファイルは、ディレクトリ `sample` にあります。`parameter.dat` はパラメータファイル、`INIT3000.dat` は初期条件ファイル（0.9–1.1 au に分布する等質量の微惑星 3,000 体）です。このパラメータファイルでは、`t_end = 10` まで計算します。時間の単位は 1 年 / 2π なので、約 1.6 年に相当します。計算はノート PC でも数秒で終了します。
 
-実行方法ごとに計算を実行するディレクトリを作成し、実行ファイル、パラメータファイル、初期条件ファイルをコピーしてください。
+### 計算を実行するディレクトリ
 
-```bash
-mkdir -p ~/gplum_test/serial
-cd ~/gplum_test/serial
-cp /path/to/GPLUM-GPU/src/gplum.out .
-cp /path/to/GPLUM-GPU/sample/parameter.dat /path/to/GPLUM-GPU/sample/INIT3000.dat .
+計算を実行するディレクトリは、実行方法ごとに、ディレクトリ `GPLUM-GPU` の中の `test_run` 以下に作成します。作成したディレクトリに、実行ファイル、パラメータファイル、初期条件ファイルをコピーします。4 通りすべてを実行すると、以下のような構成になります。
+
+```text
+GPLUM-GPU/
+├── src/            ソースファイル（make で gplum.out が作成される）
+├── sample/         parameter.dat、INIT3000.dat、サンプルのスクリプト
+└── test_run/       以下の手順で作成する
+    ├── serial/     1. Serial
+    ├── openmp/     2. OpenMP
+    ├── mpi/        3. OpenMP + MPI
+    └── gpu/        4. OpenMP + MPI + GPU
 ```
+
+以下の各節では、実行方法ごとに、すべての手順を順に示します。どの節も、ディレクトリ `GPLUM-GPU`（`git clone` で作成されたディレクトリ）から始まり、最後に同じディレクトリに戻ります。
 
 !!! note "このサンプルでは `distributed_io` は不使用のままにしてください"
     配布されている `src/Makefile` では、`distributed_io` はデフォルトで不使用です。この場合、MPI のプロセス数によらず、1 つの初期条件ファイル `INIT3000.dat` を読み込み、スナップショットも 1 つのファイルに出力します。大規模な計算では `distributed_io` を `yes` にして、MPI のプロセスごとに別のファイルを入出力します。詳しくは[大規模な計算](#larger)を参照してください。
@@ -70,7 +81,7 @@ cp /path/to/GPLUM-GPU/sample/parameter.dat /path/to/GPLUM-GPU/sample/INIT3000.da
 
 **必要な環境：** C++17 対応のコンパイラ（GCC など）。`g++ --version` で確認できます。
 
-**`src/Makefile` の設定：** 変更は不要です。配布されているファイルをそのまま使用します。
+**手順 1（`src/Makefile` の設定）：** 変更は不要です。配布されているファイルをそのまま使用します。
 
 ```makefile
 CC = g++ -std=c++17
@@ -79,15 +90,25 @@ CC = g++ -std=c++17
 #use_gpu_cuda = yes
 ```
 
-**コンパイル：**
+**手順 2（コンパイル）：** ディレクトリ `GPLUM-GPU` で、以下を実行してください。
 
 ```bash
-cd /path/to/GPLUM-GPU/src
+cd src
 make clean
 make
+cd ..
 ```
 
-**実行：** 上記で作成したディレクトリで、以下のように実行してください。
+**手順 3（ディレクトリの作成）：** 計算を実行するディレクトリ `test_run/serial` を作成し、実行ファイル、パラメータファイル、初期条件ファイルをコピーしてください。
+
+```bash
+mkdir -p test_run/serial
+cd test_run/serial
+cp ../../src/gplum.out .
+cp ../../sample/parameter.dat ../../sample/INIT3000.dat .
+```
+
+**手順 4（実行）：** ディレクトリ `GPLUM-GPU/test_run/serial` で、以下のように実行してください。
 
 ```bash
 ./gplum.out -p parameter.dat
@@ -100,13 +121,19 @@ Time: 0.01562500  NumberOfParticle: 3000  NumberOfCol: 0  NumberOfFrag: 0
                   HardEnergyError: 2.191630556347455e-15  EnergyError: 1.996749671958918e-13  MaxEnergyError: 1.996749671958918e-13
 ```
 
-最後に計算時間の内訳が出力され、計算が終了します。結果の確認方法は、[結果の確認](#check)を参照してください。
+最後に計算時間の内訳が出力され、計算が終了します。結果は `GPLUM-GPU/test_run/serial/Results` に出力されます。結果の確認方法は、[結果の確認](#check)を参照してください。
+
+**手順 5（ディレクトリ `GPLUM-GPU` に戻る）：**
+
+```bash
+cd ../..
+```
 
 ## 2. OpenMP { #openmp }
 
 **必要な環境：** Serial と同じコンパイラ。GCC では、OpenMP を追加のインストールなしで使用できます。
 
-**`src/Makefile` の設定：** `use_OpenMP` を `yes` にしてください。
+**手順 1（`src/Makefile` の設定）：** `use_OpenMP` を `yes` にしてください。
 
 ```makefile
 CC = g++ -std=c++17
@@ -115,9 +142,25 @@ use_OpenMP = yes
 #use_gpu_cuda = yes
 ```
 
-**コンパイル：** Serial と同様に、ディレクトリ `src` で `make clean`、`make` を実行してください。
+**手順 2（コンパイル）：** ディレクトリ `GPLUM-GPU` で、以下を実行してください。
 
-**実行：** スレッド数は、環境変数 `OMP_NUM_THREADS` で指定します。
+```bash
+cd src
+make clean
+make
+cd ..
+```
+
+**手順 3（ディレクトリの作成）：** 計算を実行するディレクトリ `test_run/openmp` を作成し、ファイルをコピーしてください。実行ファイルはコンパイルし直したものなので、改めてコピーします。
+
+```bash
+mkdir -p test_run/openmp
+cd test_run/openmp
+cp ../../src/gplum.out .
+cp ../../sample/parameter.dat ../../sample/INIT3000.dat .
+```
+
+**手順 4（実行）：** ディレクトリ `GPLUM-GPU/test_run/openmp` で、以下のように実行してください。スレッド数は、環境変数 `OMP_NUM_THREADS` で指定します。
 
 ```bash
 export OMP_NUM_THREADS=4
@@ -131,11 +174,17 @@ Number Of Processes:	1
 Number Of Threads Per Process:	4
 ```
 
+**手順 5（ディレクトリ `GPLUM-GPU` に戻る）：**
+
+```bash
+cd ../..
+```
+
 ## 3. OpenMP + MPI { #mpi }
 
 **必要な環境：** 上記に加えて、MPI ライブラリ。サンプルの実行スクリプトは Open MPI を想定しています。`mpicxx --version` と `mpirun --version` で確認できます。module コマンドを使用する計算機では、`module load ompi` などで使用可能になります。モジュール名は計算機によって異なるので、`module avail` で確認してください。
 
-**`src/Makefile` の設定：** `CC` に MPI 用のコンパイラ `mpicxx` を指定し、`use_OpenMP` と `use_MPI` を `yes` にしてください。
+**手順 1（`src/Makefile` の設定）：** `CC` に MPI 用のコンパイラ `mpicxx` を指定し、`use_OpenMP` と `use_MPI` を `yes` にしてください。
 
 ```makefile
 #CC = g++ -std=c++17
@@ -145,14 +194,32 @@ use_MPI = yes
 #use_gpu_cuda = yes
 ```
 
-**コンパイル：** ディレクトリ `src` で `make clean`、`make` を実行してください。
+**手順 2（コンパイル）：** ディレクトリ `GPLUM-GPU` で、以下を実行してください。
 
-**実行：** MPI のプロセス数を `-np` で、プロセスあたりのスレッド数を `OMP_NUM_THREADS` で指定します。
+```bash
+cd src
+make clean
+make
+cd ..
+```
+
+**手順 3（ディレクトリの作成）：** 計算を実行するディレクトリ `test_run/mpi` を作成し、ファイルをコピーしてください。
+
+```bash
+mkdir -p test_run/mpi
+cd test_run/mpi
+cp ../../src/gplum.out .
+cp ../../sample/parameter.dat ../../sample/INIT3000.dat .
+```
+
+**手順 4（実行）：** ディレクトリ `GPLUM-GPU/test_run/mpi` で、以下のように実行してください。MPI のプロセス数を `-np` で、プロセスあたりのスレッド数を `OMP_NUM_THREADS` で指定します。
 
 ```bash
 export OMP_NUM_THREADS=2
 mpirun -np 2 ./gplum.out -p parameter.dat
 ```
+
+出力の冒頭で、プロセス数とスレッド数が指定した値になっていることを確認してください。
 
 ```text
 Number Of Processes:	2
@@ -163,11 +230,19 @@ Number Of Threads Per Process:	2
 
 > （MPI のプロセス数）×（プロセスあたりの OpenMP のスレッド数）＝（使用する CPU コア数）
 
-例えば 40 コアを使用する場合は、10 プロセス × 4 スレッドとします。`sample/run_single_node_cpu.sh` は、スレッド数の計算と各プロセスのコアへの割り当てを行ったうえで計算を実行するスクリプトです。以下のように使用します。
+**手順 4（サンプルのスクリプトを使用する場合）：** 例えば 40 コアを使用する場合は、10 プロセス × 4 スレッドとします。`sample/run_single_node_cpu.sh` は、スレッド数の計算と各プロセスのコアへの割り当てを行ったうえで計算を実行するスクリプトです。同じディレクトリ `GPLUM-GPU/test_run/mpi` で、以下のように使用します。
 
 ```bash
-cp /path/to/GPLUM-GPU/sample/run_single_node_cpu.sh .
+cp ../../sample/run_single_node_cpu.sh .
 NRANKS=10 CORES_PER_NODE=40 bash run_single_node_cpu.sh
+```
+
+`NRANKS` は MPI のプロセス数、`CORES_PER_NODE` は使用する CPU コア数です。同じディレクトリで再度実行すると、先に出力された `Results` は上書きされます。
+
+**手順 5（ディレクトリ `GPLUM-GPU` に戻る）：**
+
+```bash
+cd ../..
 ```
 
 ## 4. OpenMP + MPI + GPU { #gpu }
@@ -182,7 +257,7 @@ mpicxx --version    # MPI 用のコンパイラ
 
 `nvcc` が見つからない場合は、CUDA が読み込まれていない（`module load cuda` などを試してください）か、インストール先が `PATH` に含まれていません。
 
-**`src/Makefile` の設定：** `CC` に MPI 用のコンパイラを指定し、3 つのオプションをすべて `yes` にしてください。
+**手順 1（`src/Makefile` の設定）：** `CC` に MPI 用のコンパイラを指定し、3 つのオプションをすべて `yes` にしてください。
 
 ```makefile
 CC = mpicxx -std=c++17
@@ -205,9 +280,25 @@ CUDA_HOME ?= /usr/local/cuda
 gpu_arch = 80
 ```
 
-**コンパイル：** ディレクトリ `src` で `make clean`、`make` を実行してください。
+**手順 2（コンパイル）：** ディレクトリ `GPLUM-GPU` で、以下を実行してください。
 
-**実行（1 GPU あたり 1 プロセスの場合）：** 最も簡単な実行方法です。
+```bash
+cd src
+make clean
+make
+cd ..
+```
+
+**手順 3（ディレクトリの作成）：** 計算を実行するディレクトリ `test_run/gpu` を作成し、ファイルをコピーしてください。
+
+```bash
+mkdir -p test_run/gpu
+cd test_run/gpu
+cp ../../src/gplum.out .
+cp ../../sample/parameter.dat ../../sample/INIT3000.dat .
+```
+
+**手順 4（実行：1 GPU あたり 1 プロセスの場合）：** 最も簡単な実行方法です。ディレクトリ `GPLUM-GPU/test_run/gpu` で、以下のように実行してください。
 
 ```bash
 export OMP_NUM_THREADS=8
@@ -216,14 +307,20 @@ mpirun -np 1 ./gplum.out -p parameter.dat
 
 MPI の各プロセスは、GPU を 1 台使用します。ランク *r* のプロセスには、*r* mod（使用可能な GPU の数）番の GPU が割り当てられます。したがって、GPU が 2 台ある計算機で `mpirun -np 2` とすると、両方の GPU が使用されます。使用する GPU を制限する場合は、環境変数 `CUDA_VISIBLE_DEVICES` を設定してください（例：`export CUDA_VISIBLE_DEVICES=0`）。
 
-**実行（1 台の GPU を複数のプロセスで共有する場合）：** GPLUM-GPU では、GPU で行う重力計算以外の部分は MPI と OpenMP で並列化されています。そのため通常は、1 GPU あたり複数のプロセスで実行します。この場合は、NVIDIA Multi-Process Service (MPS) を起動しておく必要があります。`sample/run_single_node_gpu.sh` は、MPS の起動、計算の実行、MPS の終了を行うスクリプトです。以下のように使用します。
+**手順 4（実行：1 台の GPU を複数のプロセスで共有する場合）：** GPLUM-GPU では、GPU で行う重力計算以外の部分は MPI と OpenMP で並列化されています。そのため通常は、1 GPU あたり複数のプロセスで実行します。この場合は、NVIDIA Multi-Process Service (MPS) を起動しておく必要があります。`sample/run_single_node_gpu.sh` は、MPS の起動、計算の実行、MPS の終了を行うスクリプトです。同じディレクトリ `GPLUM-GPU/test_run/gpu` で、以下のように使用します。
 
 ```bash
-cp /path/to/GPLUM-GPU/sample/run_single_node_gpu.sh .
+cp ../../sample/run_single_node_gpu.sh .
 NRANKS=10 CORES_PER_NODE=40 bash run_single_node_gpu.sh
 ```
 
-`NRANKS` は GPU を共有する MPI のプロセス数、`CORES_PER_NODE` は使用する CPU コア数です。スレッド数は `CORES_PER_NODE / NRANKS` となります。スクリプト内の `module load gcc cuda ompi` は、使用する計算機のモジュール名に書き換えてください。module コマンドを使用しない計算機では、この行を削除してください。
+`NRANKS` は GPU を共有する MPI のプロセス数、`CORES_PER_NODE` は使用する CPU コア数です。スレッド数は `CORES_PER_NODE / NRANKS` となります。スクリプト内の `module load gcc cuda ompi` は、使用する計算機のモジュール名に書き換えてください。module コマンドを使用しない計算機では、この行を削除してください。同じディレクトリで再度実行すると、先に出力された `Results` は上書きされます。
+
+**手順 5（ディレクトリ `GPLUM-GPU` に戻る）：**
+
+```bash
+cd ../..
+```
 
 ??? note "GPU 版のコンパイル・実行でよくある問題"
     - **コンパイル時に `nvcc: command not found` または `cuda_runtime.h: No such file` と表示される：** `CUDA_HOME` が CUDA のインストール先になっていません。
@@ -233,7 +330,7 @@ NRANKS=10 CORES_PER_NODE=40 bash run_single_node_gpu.sh
 
 ## 結果の確認 { #check }
 
-カレントディレクトリに出力ディレクトリ `Results`（パラメータ `output_dir`）が作成され、以下のファイルが出力されます。出力の形式については、ユーザーズガイドを参照してください。
+計算を実行したディレクトリに出力ディレクトリ `Results`（パラメータ `output_dir`）が作成され、以下のファイルが出力されます。Serial の場合は `GPLUM-GPU/test_run/serial/Results` です。出力の形式については、ユーザーズガイドを参照してください。
 
 | ファイル | 内容 |
 |---|---|
@@ -263,7 +360,7 @@ use_gpu_cuda                = yes
 gpu_arch                    = 80
 ```
 
-計算を再スタートするときは、オプション `-r` を指定してください。出力ディレクトリにある再計算用ファイル `snap_tmp.dat` から初期条件を読み込み、計算をスタートします。
+計算を再スタートするときは、同じディレクトリで、オプション `-r` を指定して実行してください。出力ディレクトリにある再計算用ファイル `snap_tmp.dat` から初期条件を読み込み、計算をスタートします。
 
 ```bash
 ./gplum.out -p parameter.dat -r
