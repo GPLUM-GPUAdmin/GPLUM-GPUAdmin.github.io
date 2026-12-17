@@ -11,7 +11,7 @@ title: クイックスタート
 | 1 | [Serial](#serial) | なし | C++17 対応のコンパイラ |
 | 2 | [OpenMP](#openmp) | スレッド並列 | OpenMP が使用可能な C++17 対応のコンパイラ |
 | 3 | [OpenMP + MPI](#mpi) | プロセス並列 × スレッド並列 | 上記に加えて MPI |
-| 4 | [OpenMP + MPI + GPU](#gpu) | プロセス並列 × スレッド並列 + GPU | 上記に加えて NVIDIA 製 GPU と CUDA |
+| 4 | [OpenMP + MPI + GPU](#gpu) | プロセス並列 × スレッド並列 + GPU | 上記に加えて NVIDIA GPU と CUDA |
 
 4 通りとも、同一のソースコードからコンパイルします。どの実行ファイルが作成されるかは、`src/Makefile` の 3 つのオプション `use_OpenMP`、`use_MPI`、`use_gpu_cuda` で決まります。配布されている `src/Makefile` では、3 つともデフォルトで不使用です。そのため、何も変更せずに `make` を実行すると serial 版が作成されます。`use_gpu_cuda` を使用しない場合は CPU のみで計算し、GPU と CUDA は必要ありません。`use_gpu_cuda` を `yes` にすると、ツリー法の重力計算を GPU で行います。これまで GPLUM で行っていた CPU のみの計算も含めて、4 通りとも GPLUM-GPU を使用してください。
 
@@ -247,7 +247,7 @@ cd ../..
 
 ## 4. OpenMP + MPI + GPU { #gpu }
 
-**必要な環境：** 上記に加えて、NVIDIA 製 GPU と CUDA Toolkit。コンパイルの前に、以下の 3 つを確認してください。
+**必要な環境：** 上記に加えて、NVIDIA GPU と CUDA Toolkit。コンパイルの前に、以下の 3 つを確認してください。
 
 ```bash
 nvidia-smi          # 搭載されている GPU とその型番

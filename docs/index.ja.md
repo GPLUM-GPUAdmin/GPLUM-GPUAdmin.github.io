@@ -13,7 +13,7 @@ hide:
 GPLUM-GPU は、P<sup>3</sup>T 法を用いた惑星系形成 *N* 体計算用コード GPLUM の GPU 対応版です。
 { .lead }
 
-[GPLUM](https://github.com/YotaIshigaki/GPLUM)（Ishigaki et al. 2021）は、CPU を搭載したスーパーコンピュータ向けに並列化された惑星系形成 *N* 体計算用コードです。GPLUM-GPU は GPLUM を拡張し、NVIDIA 製 GPU を搭載した計算機で使用できるようにしたものです。微惑星円盤からの惑星形成過程を、個々の微惑星の重力相互作用・衝突まで含めて計算します。
+[GPLUM](https://github.com/YotaIshigaki/GPLUM)（Ishigaki et al. 2021）は、CPU を搭載したスーパーコンピュータ向けに並列化された惑星系形成 *N* 体計算用コードです。GPLUM-GPU は GPLUM を拡張し、NVIDIA GPU を搭載した計算機で使用できるようにしたものです。微惑星円盤からの惑星形成過程を、個々の微惑星の重力相互作用・衝突まで含めて計算します。
 
 !!! note "GPLUM を使用している方は、GPLUM-GPU に移行してください"
     GPLUM の保守は終了しています。今後は GPLUM-GPU で開発を続けます。新しいバージョンの FDPS への対応、物理過程・数値スキームの追加、バグの修正は、GPLUM-GPU でのみ行います。
