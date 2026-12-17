@@ -8,7 +8,7 @@ hide:
   <img src="/assets/logos/gplum_gpu_logo.png" alt="GPLUM-GPU logo">
 </div>
 
-# Welcome to GPLUM-GPU
+# Welcome to [GPLUM-GPU](https://github.com/GPLUM-GPUAdmin/GPLUM-GPU)
 
 GPLUM-GPU is a GPU-accelerated, massively parallel *N*-body simulation code for planet formation.
 { .lead }

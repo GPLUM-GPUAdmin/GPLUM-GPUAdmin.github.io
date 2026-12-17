@@ -8,7 +8,7 @@ hide:
   <img src="/assets/logos/gplum_gpu_logo.png" alt="GPLUM-GPU のロゴ">
 </div>
 
-# Welcome to GPLUM-GPU
+# Welcome to [GPLUM-GPU](https://github.com/GPLUM-GPUAdmin/GPLUM-GPU)
 
 GPLUM-GPU は、P<sup>3</sup>T 法を用いた惑星系形成 *N* 体計算用コード GPLUM の GPU 対応版です。
 { .lead }
